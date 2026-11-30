@@ -19,6 +19,7 @@ choice TL_BLE_CTRL_VARIANT
 										IEEE802154_TLX_BLE_COEXIST)
 	default TL_BLE_CTRL_PERIPHERAL if BT_BROADCASTER
 	default TL_BLE_CTRL_CENTRAL if BT_OBSERVER
+	default TL_BLE_CTRL_NONE
 
 	help
 	  Select a Telink BLE Controller variant.
@@ -44,6 +45,13 @@ config TL_BLE_CTRL_MULTIROLE
 	  for more advanced applications. Using this library may give slightly larger applications.
 	  However, the library is designed in such a way that unused functionality is removed
 	  by the linker.
+
+config TL_BLE_CTRL_NONE
+	bool "No Telink BLE controller"
+	help
+	  Do not build a Telink BLE controller. Select this for applications that
+	  do not use Bluetooth, such as Zigbee-only builds, so the BLE stack stays
+	  out of the image.
 
 endchoice
 
