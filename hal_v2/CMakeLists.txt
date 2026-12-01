@@ -50,7 +50,9 @@ if(NOT DEFINED CONFIG_COMPILE_SDK)
     endif()
 endif()
 
-if(CONFIG_COMPILE_SDK)
+# No precompiled library exists for the "no BLE controller" variant, so build
+# the platform driver layer from source instead.
+if(CONFIG_COMPILE_SDK AND NOT CONFIG_TL_BLE_CTRL_NONE)
 	get_filename_component(
 		TELINK_BLE_SDK_DIR
 		"${ZEPHYR_HAL_TELINK_MODULE_DIR}/../telink_ble_sdk"
