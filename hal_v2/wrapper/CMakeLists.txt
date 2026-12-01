@@ -33,6 +33,8 @@ zephyr_compile_options(
 )
 endif()
 
+add_subdirectory_ifdef(CONFIG_ZIGBEE_ENABLE zigbee)
+
 zephyr_include_directories(
 	common
 	controller/${SOC_FAMILY}
