@@ -28,5 +28,7 @@
 #include <zephyr/net/net_if.h>
 
 extern int zigbee_init(struct net_if *iface);
+void zigbee_tx_handler(void);
+void zigbee_rx_handler(uint8_t *pBuf, bool *acked);
 
 #endif  /* ZIGBEE_RADIO_H */
