@@ -3,3 +3,4 @@
 
 rsource "controller/Kconfig"
 rsource "crypto/Kconfig"
+rsource "zigbee/Kconfig"
