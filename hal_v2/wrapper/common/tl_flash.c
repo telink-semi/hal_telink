@@ -109,9 +109,11 @@ void flash_protection_lock_init(void)
 {
     flash_protection_init();
 
+#if !defined(CONFIG_ZIGBEE_ENABLE)
     unsigned int flash_lockBlock_cmd = flash_protection_lock_select(FLASH_ADR_OFFSET_SELECT);
 
     flash_lock(flash_lockBlock_cmd);
+#endif
 }
 
 void flash_protection_lock_operation(unsigned int offset)
