@@ -31,4 +31,15 @@ extern int zigbee_init(struct net_if *iface);
 void zigbee_tx_handler(void);
 void zigbee_rx_handler(uint8_t *pBuf, bool *acked);
 
+#ifdef CONFIG_IEEE802154_TLX_BLE_COEXIST
+/**
+ * @brief Start the Zigbee task pump (app_proc()).
+ *
+ * The pump only runs while the BLE link-layer scheduler has granted the RF to
+ * 802.15.4, so BLE and Zigbee never program the shared radio at the same time.
+ * Call it after app_init() has initialized the Zigbee SDK task queue.
+ */
+void zigbee_pump_start(void);
+#endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
+
 #endif  /* ZIGBEE_RADIO_H */
