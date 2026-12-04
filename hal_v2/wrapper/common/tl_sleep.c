@@ -47,6 +47,21 @@ bool tl_suspend(uint32_t wake_stimer_tick)
 {
 	bool result = false;
 
+#if CONFIG_SOC_RISCV_TELINK_TL521X
+	/* TODO(TL5218X A0): PA0/PA1 pad wake falsely triggers on A0 engineering
+	 * samples. Remove this block once A1 (production) is available.
+	 * Keys on PB2/PC2/PC3 keep their pad wake.
+	 *
+	 * A1 restore (or simply delete this block; the GPIO driver configures
+	 * PA1 pad wake at boot):
+	 *   analog_write_reg8(0x45, analog_read_reg8(0x45) | BIT(1));
+	 *   analog_write_reg8(0x3f, analog_read_reg8(0x3f) | BIT(1));
+	 */
+	analog_write_reg8(0x45, analog_read_reg8(0x45) & ~(BIT(0) | BIT(1)));
+	analog_write_reg8(0x3f, analog_read_reg8(0x3f) & ~(BIT(0) | BIT(1)));
+#endif
+
+
 #if (CONFIG_BT_B9X || CONFIG_BT_TLX)
 	enum tl_bt_controller_state state = tl_bt_controller_state();
 
@@ -129,6 +144,20 @@ __attribute__((noinline))
 bool tl_deep_sleep(uint32_t wake_stimer_tick)
 {
 	bool result = false;
+#if CONFIG_SOC_RISCV_TELINK_TL521X
+	/* TODO(TL5218X A0): PA0/PA1 pad wake falsely triggers on A0 engineering
+	 * samples. Remove this block once A1 (production) is available.
+	 * Keys on PB2/PC2/PC3 keep their pad wake.
+	 *
+	 * A1 restore (or simply delete this block; the GPIO driver configures
+	 * PA1 pad wake at boot):
+	 *   analog_write_reg8(0x45, analog_read_reg8(0x45) | BIT(1));
+	 *   analog_write_reg8(0x3f, analog_read_reg8(0x3f) | BIT(1));
+	 */
+	analog_write_reg8(0x45, analog_read_reg8(0x45) & ~(BIT(0) | BIT(1)));
+	analog_write_reg8(0x3f, analog_read_reg8(0x3f) & ~(BIT(0) | BIT(1)));
+#endif
+
 	static volatile bool tl_sleep_retention
 	__attribute__ ((section (".retention_data"))) = false;
 
