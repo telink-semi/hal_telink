@@ -38,9 +38,12 @@
 #elif CONFIG_SOC_RISCV_TELINK_TL521X
 #define TL_TX_POWER_MIN                    (-20)
 #define TL_TX_POWER_MAX                    (11)
+#elif CONFIG_SOC_RISCV_TELINK_TL523X
+#define TL_TX_POWER_MIN                    (-20)
+#define TL_TX_POWER_MAX                    (11)
 #else
-#define TL_TX_POWER_MIN                    (-30)
-#define TL_TX_POWER_MAX                    (9)
+#define TL_TX_POWER_MIN                    (-20)
+#define TL_TX_POWER_MAX                    (11)
 #endif
 
 extern const uint8_t tl_tx_pwr_lt[];
