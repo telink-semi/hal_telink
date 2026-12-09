@@ -40,6 +40,17 @@ void zigbee_rx_handler(uint8_t *pBuf, bool *acked);
  * Call it after app_init() has initialized the Zigbee SDK task queue.
  */
 void zigbee_pump_start(void);
+
+/**
+ * @brief Suspend / resume the Zigbee task pump.
+ *
+ * The pump is suspended for the whole BLE-owned half of each coexistence
+ * period (called from the BLE scheduler's mode-change callbacks, ISR context),
+ * so no Zigbee MAC code can reprogram the shared front-end while BLE owns it.
+ * Before zigbee_pump_start() both calls are no-ops.
+ */
+void zigbee_pump_suspend(void);
+void zigbee_pump_resume(void);
 #endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
 
 #endif  /* ZIGBEE_RADIO_H */
