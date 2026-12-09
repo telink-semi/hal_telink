@@ -55,6 +55,31 @@ void tlx_bt_802154_dual_mode_disable(void);
  */
 bool tlx_802154_window_is_open(void);
 
+/**
+ * @brief       Remaining time in the current 802.15.4 grant window.
+ *
+ * @return      Remaining microseconds (>= 0) when the RF is currently granted
+ *              to 802.15.4 in a time-boxed window,
+ *              INT32_MAX when 802.15.4 owns the RF permanently
+ *              (after dual_mode_suspend),
+ *              -1 when the RF is owned by BLE (no window open).
+ *
+ *              Consumers about to start an RF transaction use this to defer
+ *              it to the next window when the current one cannot hold
+ *              CCA + frame + ACK.
+ */
+int32_t tlx_802154_window_time_left_us(void);
+
+/**
+ * @brief       Semaphore posted when the RF becomes available to 802.15.4.
+ *
+ *              Given from the BLE scheduler's mode-change callback (ISR
+ *              context) and from tlx_bt_802154_dual_mode_suspend(). Consumers
+ *              block on it with a timeout instead of polling
+ *              tlx_802154_window_is_open().
+ */
+extern struct k_sem zigbee_pump_sem;
+
 #endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
 
 #ifdef CONFIG_PM
