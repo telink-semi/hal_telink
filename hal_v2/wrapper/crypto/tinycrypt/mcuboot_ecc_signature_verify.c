@@ -23,8 +23,8 @@ int __wrap_uECC_verify(const uint8_t *public_key, const uint8_t *message_hash,
         return TC_CRYPTO_FAIL;
     }
 
-        unsigned int ret = ecdsa_verify(secp256r1, message_hash, hash_size,
-                                        public_key, signature);
+        unsigned int ret = ecdsa_verify(secp256r1, (unsigned char *)message_hash, hash_size,
+                                        (unsigned char *)public_key, (unsigned char *)signature);
 
         /* SDK success is 0; TinyCrypt success is 1. */
         if(ret == ECDSA_SUCCESS) {
