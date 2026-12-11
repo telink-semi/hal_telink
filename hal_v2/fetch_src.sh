@@ -11,8 +11,12 @@
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 # default values
-DEFAULT_REPO_URL="http://192.168.48.36/src/ble/telink_b91m_ble_multi_connection_src.git"
-DEFAULT_TARGET="8b50f488120e6e5692707acdcfead79e4d5fd703"
+# TL521x secure boot: keep the HASH/PKE/crypto_common helpers in RAM so that
+# MCUboot parallel verification can run with XIP disabled.  The branch is based
+# on the previous pin 8b50f48 and only changes drivers/TL521X/lib; switch the
+# URL/TARGET back to src/ble/... + 8b50f48 once the MR is merged upstream.
+DEFAULT_REPO_URL="git@192.168.48.36:yinghao.ji/telink_b91m_ble_multi_connection_src.git"
+DEFAULT_TARGET="yinghao.ji_tl521x_crypto_ram_code_20261208"
 
 # parse parameters
 REPO_URL="${1:-$DEFAULT_REPO_URL}"
