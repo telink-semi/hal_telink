@@ -11,6 +11,13 @@
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 # default values
+# TL521x secure boot: the hardware parallel verification keeps the HASH/PKE/
+# crypto_common helpers in RAM so that they can run while XIP is disabled. The
+# upstream pin below does not contain those attributes yet; to build that
+# configuration fetch the temporary fork explicitly:
+#   ./fetch_src.sh git@192.168.48.36:yinghao.ji/telink_b91m_ble_multi_connection_src.git yinghao.ji_tl521x_crypto_ram_code_20261208
+# The branch is based on 8b50f48 and only changes drivers/TL521X/lib. Remove
+# this note once the change is merged upstream.
 DEFAULT_REPO_URL="http://192.168.48.36/src/ble/telink_b91m_ble_multi_connection_src.git"
 DEFAULT_TARGET="63494e0354501a95d163b2c582539d436c9b9204"
 
