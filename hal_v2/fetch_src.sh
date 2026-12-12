@@ -12,7 +12,7 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 # default values
 DEFAULT_REPO_URL="http://192.168.48.36/src/ble/telink_b91m_ble_multi_connection_src.git"
-DEFAULT_TARGET="8b50f488120e6e5692707acdcfead79e4d5fd703"
+DEFAULT_TARGET="63494e0354501a95d163b2c582539d436c9b9204"
 
 # parse parameters
 REPO_URL="${1:-$DEFAULT_REPO_URL}"

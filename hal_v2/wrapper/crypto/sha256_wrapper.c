@@ -27,7 +27,19 @@ void __real_mbedtls_sha256_free(mbedtls_sha256_context *ctx);
 
 int __wrap_mbedtls_sha256_starts(mbedtls_sha256_context *ctx, int is224)
 {
-	int ret = telink_tlx_sha_init(ctx, is224 ? HASH_SHA224 : HASH_SHA256);
+	int ret;
+
+#if defined(SUPPORT_HASH_SHA224)
+	ret = telink_tlx_sha_init(ctx, is224 ? HASH_SHA224 : HASH_SHA256);
+#else
+	/* The Telink hash hardware does not accelerate SHA-224 on this SoC, so
+	 * fall back to the software implementation for it.
+	 */
+	if (is224) {
+		return __real_mbedtls_sha256_starts(ctx, is224);
+	}
+	ret = telink_tlx_sha_init(ctx, HASH_SHA256);
+#endif
 
 	if (ret) {
 		ret = __real_mbedtls_sha256_starts(ctx, is224);

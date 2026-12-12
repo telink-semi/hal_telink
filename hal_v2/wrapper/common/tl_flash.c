@@ -65,7 +65,9 @@ uint16_t flash_protection_lock_select(uint32_t addr)
 	if(addr == FLASH_1M_ADR_OFFSET) {
 		app_lockBlock = FLASH_LOCK_FW_LOW_1M;
 		flash_lockBlock_cmd = flash_change_app_lock_block_to_flash_lock_block(app_lockBlock);
-	}else if (addr == FLASH_2M_ADR_OFFSET || addr == FLASH_4M_ADR_OFFSET){
+	}
+#if !CONFIG_SOC_RISCV_TELINK_TL523X
+	else if (addr == FLASH_2M_ADR_OFFSET || addr == FLASH_4M_ADR_OFFSET){
 		app_lockBlock = FLASH_LOCK_ALL_AREA;
 		flash_lockBlock_cmd = flash_change_app_lock_block_to_flash_lock_block(app_lockBlock);
 	}else if (addr == FLASH_1920K_ADR_OFFSET){
@@ -73,11 +75,9 @@ uint16_t flash_protection_lock_select(uint32_t addr)
 		if(blc_flash_mid == MID156085){
 			flash_lockBlock_cmd = FLASH_LOCK_LOW_1920K_MID156085;
 		}
-#if !CONFIG_SOC_RISCV_TELINK_TL523X
 		else if (blc_flash_mid == MID1560C8){
 			flash_lockBlock_cmd = FLASH_LOCK_LOW_1920K_MID1560C8;
 		}
-#endif
 #if CONFIG_SOC_RISCV_TELINK_TL323X || CONFIG_SOC_RISCV_TELINK_TL521X
 	}else if (addr == FLASH_3968K_ADR_OFFSET){
 		blc_flash_mid = ble_flash_read_mid();
@@ -102,6 +102,7 @@ uint16_t flash_protection_lock_select(uint32_t addr)
 		}
 #endif
 	}
+#endif /* !CONFIG_SOC_RISCV_TELINK_TL523X */
 	return flash_lockBlock_cmd;
 }
 
