@@ -75,7 +75,7 @@ target_include_directories(${ZEPHYR_CURRENT_LIBRARY} BEFORE PRIVATE
 	${ZIGBEE_SDK_INCLUDE_DIRS}
 )
 
-zephyr_library_link_libraries(zigbee_sdk)
+target_link_libraries(${ZEPHYR_CURRENT_LIBRARY} PRIVATE zigbee_sdk)
 zephyr_library_link_libraries(m)
 
 # Vendor code is not written against Zephyr's warning policy.
