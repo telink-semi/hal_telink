@@ -27,6 +27,15 @@ zephyr_library_sources(
 	sha_tlx_backend.c
 )
 
+if (CONFIG_BOOT_TELINK_PARALLEL_VERIFY)
+	zephyr_library_sources(
+			sign_verify_optimize.c
+			telink_tlx_mcuboot_parallel.c
+	)
+endif()
+
+
+
 if (CONFIG_TELINK_TLX_MBEDTLS_HW_ACCELERATION)
 
 	zephyr_link_libraries(
