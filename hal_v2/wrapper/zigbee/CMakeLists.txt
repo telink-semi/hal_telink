@@ -113,6 +113,7 @@ list(FILTER ZIGBEE_SDK_SOURCES EXCLUDE REGEX ".*/stack/ieee802154/utils/.*")
 list(FILTER ZIGBEE_SDK_SOURCES EXCLUDE REGEX ".*/proj/common/swap\\.c$")
 
 zephyr_library_sources(
+	zigbee_init.c
 	zigbee_radio.c
 	${ZIGBEE_SDK_SOURCES}
 )

@@ -69,17 +69,6 @@ bool tlx_802154_window_is_open(void);
  *              CCA + frame + ACK.
  */
 int32_t tlx_802154_window_time_left_us(void);
-
-/**
- * @brief       Semaphore posted when the RF becomes available to 802.15.4.
- *
- *              Given from the BLE scheduler's mode-change callback (ISR
- *              context) and from tlx_bt_802154_dual_mode_suspend(). Consumers
- *              block on it with a timeout instead of polling
- *              tlx_802154_window_is_open().
- */
-extern struct k_sem zigbee_pump_sem;
-
 #endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
 
 #ifdef CONFIG_PM
