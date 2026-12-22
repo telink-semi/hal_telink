@@ -251,35 +251,36 @@ extern void net_tc_threads_resume(void);
 extern void ot_radio_workq_thread_suspend(void);
 extern void ot_radio_workq_thread_resume(void);
 
+volatile bool rf_802154_granted;
 volatile bool tlx_openthread_threads_suspend;
 /* Set true after Thread join: 802.15.4 keeps RF permanently, no longer suspends OT threads or hands RF back to BLE */
-static volatile bool tlx_802154_permanent_owner;
+static volatile bool rf_802154_permanent_owner;
 extern struct k_sem ieee802154_task_ready_sem;
 
 bool tlx_802154_window_is_open(void)
 {
-	if (tlx_802154_permanent_owner) {
+	if (rf_802154_permanent_owner) {
 		return true;
 	}
 
-	/* rf_zigbee_250K_mode is set/cleared by the BLE scheduler's mode-change
+	/* rf_802154_granted is set/cleared by the BLE scheduler's mode-change
 	 * callbacks and stays true for the whole grant. Do not AND it with
 	 * tlksdk_thd_checkIsInsertTask1(): that only reflects the scheduler's
 	 * current task offset, which changes to the BLE task long before the
 	 * slot ends, so the AND is false during most of the window.
 	 */
-	return rf_zigbee_250K_mode;
+	return rf_802154_granted;
 }
 
 int32_t tlx_802154_window_time_left_us(void)
 {
 	int32_t left_tick;
 
-	if (tlx_802154_permanent_owner) {
+	if (rf_802154_permanent_owner) {
 		return 0x7FFFFFFF;
 	}
 
-	if (!rf_zigbee_250K_mode || !tlksdk_thd_checkIsInsertTask1()) {
+	if (!rf_802154_granted || !tlksdk_thd_checkIsInsertTask1()) {
 		return -1;
 	}
 
@@ -349,7 +350,7 @@ _attribute_ram_code_
 void tlx_switch_to_802154_mode(void)
 {
 	// tlx_init_802154_rf_hw();
-	if (!tlx_802154_permanent_owner) {
+	if (!rf_802154_permanent_owner) {
 		tlx_resume_openthread_threads();
 		k_sem_give(&ieee802154_task_ready_sem);
 
@@ -359,7 +360,7 @@ void tlx_switch_to_802154_mode(void)
 #endif
 	}
 
-	rf_zigbee_250K_mode = true;
+	rf_802154_granted = true;
 
 #if TLX_RF_MODE_DEBUG_PIN
 	tlx_rf_mode_pin_set(0);
@@ -369,7 +370,7 @@ void tlx_switch_to_802154_mode(void)
 _attribute_ram_code_
 void tlx_switch_to_ble_mode(void)
 {
-	if (tlx_802154_permanent_owner) {
+	if (rf_802154_permanent_owner) {
 		/* After join: 802.15.4 keeps RF permanently, no longer suspends OT threads or hands RF back to BLE */
 		return;
 	}
@@ -383,7 +384,7 @@ void tlx_switch_to_ble_mode(void)
 	k_sem_reset(&zigbee_sem);
 #endif
 
-	rf_zigbee_250K_mode = false;
+	rf_802154_granted = false;
 #if TLX_RF_MODE_DEBUG_PIN
 	tlx_rf_mode_pin_set(1);
 #endif
@@ -487,8 +488,8 @@ _attribute_no_inline_ void tlx_bt_802154_dual_mode_suspend(void)
 	tlx_switch_to_802154_rf_irq_routine();
 	tlx_init_802154_rf_hw();
 
-	tlx_802154_permanent_owner = true;
-	rf_zigbee_250K_mode = true;
+	rf_802154_permanent_owner = true;
+	rf_802154_granted = true;
 
 	k_sem_give(&ieee802154_task_ready_sem);
 	tlx_resume_openthread_threads();
@@ -508,7 +509,7 @@ _attribute_no_inline_ void tlx_bt_802154_dual_mode_suspend(void)
 void tlx_bt_802154_dual_mode_resume(void)
 {
 	/* 1. Revert 802.15.4 permanent ownership so switch_to_ble_mode() resumes time-sharing */
-	tlx_802154_permanent_owner = false;
+	rf_802154_permanent_owner = false;
 
 	/* 2. Manually park the RF back to BLE (equivalent to switch_to_ble_mode,
 	 *    since there is no BLE scheduler to trigger the switch back after dual_mode_suspend) */
@@ -522,7 +523,7 @@ void tlx_bt_802154_dual_mode_resume(void)
 	k_sem_reset(&zigbee_sem);
 #endif
 
-	rf_zigbee_250K_mode = false;
+	rf_802154_granted = false;
 }
 // #endif
 
