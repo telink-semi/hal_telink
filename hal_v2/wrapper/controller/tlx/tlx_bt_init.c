@@ -232,6 +232,9 @@ int tlx_bt_blc_init(void *prx, void *ptx)
 #include "ieee802154_tlx.h"
 #include "thd_task.h"
 #include "debug_gpio.h"
+#ifdef CONFIG_ZIGBEE_ENABLE
+#include "zigbee_init.h"
+#endif /* CONFIG_ZIGBEE_ENABLE */
 
 extern void tlx_init_ble_rf_hw(void);
 extern void tlx_init_802154_rf_hw(void);
@@ -247,26 +250,11 @@ extern void net_tc_threads_suspend(void);
 extern void net_tc_threads_resume(void);
 extern void ot_radio_workq_thread_suspend(void);
 extern void ot_radio_workq_thread_resume(void);
-#if defined(CONFIG_ZIGBEE_ENABLE)
-/* zigbee_radio.c: keep the Zigbee task pump out of BLE-owned time. */
-extern void zigbee_pump_suspend(void);
-extern void zigbee_pump_resume(void);
-#endif
-extern volatile bool tlx_rf_zigbee_250K_mode;
 
-volatile bool tlx_rf_802154_mode;
 volatile bool tlx_openthread_threads_suspend;
 /* Set true after Thread join: 802.15.4 keeps RF permanently, no longer suspends OT threads or hands RF back to BLE */
 static volatile bool tlx_802154_permanent_owner;
 extern struct k_sem ieee802154_task_ready_sem;
-
-#ifdef CONFIG_IEEE802154_TLX_BLE_COEXIST
-/* Posted whenever the RF becomes (or stays permanently) available to 802.15.4,
- * so the Zigbee task pump can block instead of polling the window state.
- * k_sem_give() is ISR-safe: the mode-change callbacks run in the BLE scheduler.
- */
-K_SEM_DEFINE(zigbee_pump_sem, 0, 1);
-#endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
 
 bool tlx_802154_window_is_open(void)
 {
@@ -274,13 +262,13 @@ bool tlx_802154_window_is_open(void)
 		return true;
 	}
 
-	/* tlx_rf_802154_mode is set/cleared by the BLE scheduler's mode-change
+	/* rf_zigbee_250K_mode is set/cleared by the BLE scheduler's mode-change
 	 * callbacks and stays true for the whole grant. Do not AND it with
 	 * tlksdk_thd_checkIsInsertTask1(): that only reflects the scheduler's
 	 * current task offset, which changes to the BLE task long before the
 	 * slot ends, so the AND is false during most of the window.
 	 */
-	return tlx_rf_802154_mode;
+	return rf_zigbee_250K_mode;
 }
 
 int32_t tlx_802154_window_time_left_us(void)
@@ -291,7 +279,7 @@ int32_t tlx_802154_window_time_left_us(void)
 		return 0x7FFFFFFF;
 	}
 
-	if (!tlx_rf_802154_mode || !tlksdk_thd_checkIsInsertTask1()) {
+	if (!rf_zigbee_250K_mode || !tlksdk_thd_checkIsInsertTask1()) {
 		return -1;
 	}
 
@@ -364,16 +352,15 @@ void tlx_switch_to_802154_mode(void)
 	if (!tlx_802154_permanent_owner) {
 		tlx_resume_openthread_threads();
 		k_sem_give(&ieee802154_task_ready_sem);
-	}
-	tlx_rf_zigbee_250K_mode = false;
-	tlx_rf_802154_mode = true;
-#ifdef CONFIG_IEEE802154_TLX_BLE_COEXIST
-	k_sem_give(&zigbee_pump_sem);
-#endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
-#if defined(CONFIG_ZIGBEE_ENABLE)
-	/* Resume the pump only after the window is marked open. */
-	zigbee_pump_resume();
+
+#ifdef CONFIG_ZIGBEE_ENABLE
+		zigbee_resume();
+		k_sem_give(&zigbee_sem);
 #endif
+	}
+
+	rf_zigbee_250K_mode = true;
+
 #if TLX_RF_MODE_DEBUG_PIN
 	tlx_rf_mode_pin_set(0);
 #endif
@@ -386,18 +373,17 @@ void tlx_switch_to_ble_mode(void)
 		/* After join: 802.15.4 keeps RF permanently, no longer suspends OT threads or hands RF back to BLE */
 		return;
 	}
-#if defined(CONFIG_ZIGBEE_ENABLE)
-	/* Stop the Zigbee pump before the RF is handed back to BLE: it is not in
-	 * tlx_suspend_openthread_threads() and would otherwise keep running
-	 * app_proc() - and touch the shared front-end - in BLE time.
-	 */
-	zigbee_pump_suspend();
-#endif
+
 	tlx_rf_tx_is_sending();
 	tlx_suspend_openthread_threads();
 	k_sem_reset(&ieee802154_task_ready_sem);
-	// tlx_rf_zigbee_250K_mode = true;
-	tlx_rf_802154_mode = false;
+
+#ifdef CONFIG_ZIGBEE_ENABLE
+	zigbee_suspend();
+	k_sem_reset(&zigbee_sem);
+#endif
+
+	rf_zigbee_250K_mode = false;
 #if TLX_RF_MODE_DEBUG_PIN
 	tlx_rf_mode_pin_set(1);
 #endif
@@ -498,27 +484,18 @@ _attribute_no_inline_ void tlx_bt_802154_dual_mode_suspend(void)
 {
 	tlksdk_thd_enableInsertTask1(THD_TASK_DISABLE);
 
-	tlx_802154_permanent_owner = true;
-
 	tlx_switch_to_802154_rf_irq_routine();
 	tlx_init_802154_rf_hw();
 
-	tlx_rf_zigbee_250K_mode = false;
-	tlx_rf_802154_mode = true;
-#ifdef CONFIG_IEEE802154_TLX_BLE_COEXIST
-	/* No further mode-change callback will fire once the insert task is
-	 * disabled, so wake the pump explicitly: the window is now permanently
-	 * open.
-	 */
-	k_sem_give(&zigbee_pump_sem);
-#endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
+	tlx_802154_permanent_owner = true;
+	rf_zigbee_250K_mode = true;
+
 	k_sem_give(&ieee802154_task_ready_sem);
 	tlx_resume_openthread_threads();
-#if defined(CONFIG_ZIGBEE_ENABLE)
-	/* The pump was suspended by the last window close and no further
-	 * mode-change callback will wake it: 802.15.4 owns the RF now.
-	 */
-	zigbee_pump_resume();
+
+#ifdef CONFIG_ZIGBEE_ENABLE
+	k_sem_give(&zigbee_sem);
+	zigbee_resume();
 #endif
 }
 
@@ -538,11 +515,14 @@ void tlx_bt_802154_dual_mode_resume(void)
 	tlx_rf_tx_is_sending();
 	tlx_suspend_openthread_threads();
 	k_sem_reset(&ieee802154_task_ready_sem);
-	tlx_rf_802154_mode = false;
-#if defined(CONFIG_ZIGBEE_ENABLE)
+
+#ifdef CONFIG_ZIGBEE_ENABLE
 	/* RF is parked back to BLE: stop the Zigbee pump with it. */
-	zigbee_pump_suspend();
+	zigbee_suspend();
+	k_sem_reset(&zigbee_sem);
 #endif
+
+	rf_zigbee_250K_mode = false;
 }
 // #endif
 
