@@ -142,6 +142,9 @@ void zigbee_init(void)
 {
     app_init(SYSTEM_BOOT);
 
+    printf("Zigbee init: is factory new: %d\n", zb_isDeviceFactoryNew());
+    printf("Flash addr: MAC [%x], CFG [%x]\n", g_u32MacFlashAddr, g_u32CfgFlashAddr);
+
     /* Each BLE -> 802.15.4 window re-initializes the shared RF and only gets
      * its channel back from the 802.15.4 driver's current_channel. Seed it
      * with Zigbee's channel so the stack can receive before Thread is
