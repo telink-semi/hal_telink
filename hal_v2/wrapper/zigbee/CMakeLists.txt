@@ -59,6 +59,10 @@ if(CONFIG_SOC_RISCV_TELINK_TL721X)
 	)
 endif()
 
+if(CONFIG_ZIGBEE_DUAL_MODE_WITH_MATTER)
+	list(APPEND ZIGBEE_SDK_DEFINES DUAL_MODE_WITH_MATTER=1)
+endif()
+
 target_include_directories(zigbee_sdk INTERFACE ${ZIGBEE_SDK_INCLUDE_DIRS})
 target_compile_definitions(zigbee_sdk INTERFACE ${ZIGBEE_SDK_DEFINES})
 

@@ -7,3 +7,37 @@ config ZIGBEE_ENABLE
 	  Build the Telink Zigbee SDK stack and expose its include directories
 	  and compile definitions to the application through the zigbee_sdk
 	  interface library.
+
+if ZIGBEE_ENABLE
+
+config ZIGBEE_DUAL_MODE_WITH_MATTER
+	bool "Use the Zigbee NV layout shared with Matter"
+	depends on CHIP
+	help
+	  Select the Zigbee SDK dual-mode-with-Matter NV layout. In this mode
+	  the Zigbee NV area is reduced to six 8 kB modules (48 kB total) and
+	  its base address and factory-reset flag address come from
+	  ADDR_ZB_NV_BASE and ADDR_ZB_FACTORY_RST_CNT instead of being derived
+	  from the factory configuration address.
+
+config ADDR_ZB_NV_BASE
+	hex "Zigbee NV base address (flash offset)"
+	depends on ZIGBEE_DUAL_MODE_WITH_MATTER
+	default $(dt_nodelabel_reg_addr_hex,user_partition) if $(dt_nodelabel_enabled,user_partition)
+	default $(dt_nodelabel_reg_addr_hex,zigbee_nvs_partition) if $(dt_nodelabel_enabled,zigbee_nvs_partition)
+	default 0x1e6000
+	help
+	  Flash offset of the Zigbee NV area. By default this is the address
+	  of the user_partition partition, or zigbee_nvs_partition when the
+	  LZMA flash layout is used.
+
+config ADDR_ZB_FACTORY_RST_CNT
+	hex "Zigbee factory reset flag address (flash offset)"
+	depends on ZIGBEE_DUAL_MODE_WITH_MATTER
+	default $(dt_nodelabel_reg_addr_hex,dual_mode_partition) if $(dt_nodelabel_enabled,dual_mode_partition)
+	default 0x1fc000
+	help
+	  Flash offset of the one-byte Zigbee factory-reset flag. By default
+	  this is the address of the dual_mode_partition partition.
+
+endif # ZIGBEE_ENABLE
