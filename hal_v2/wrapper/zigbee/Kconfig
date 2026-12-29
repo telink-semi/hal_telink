@@ -12,7 +12,6 @@ if ZIGBEE_ENABLE
 
 config ZIGBEE_DUAL_MODE_WITH_MATTER
 	bool "Use the Zigbee NV layout shared with Matter"
-	depends on CHIP
 	help
 	  Select the Zigbee SDK dual-mode-with-Matter NV layout. In this mode
 	  the Zigbee NV area is reduced to six 8 kB modules (48 kB total) and
