@@ -3,7 +3,7 @@
 
 config COMPILE_SDK
 	bool "Use precompiled BLE SDK library"
-	default n
+	default y
 	help
 	  Use the precompiled Telink BLE SDK library instead of building from
 	  source. When enabled, internal headers are not available and must
@@ -19,7 +19,11 @@ choice TL_BLE_CTRL_VARIANT
 										IEEE802154_TLX_BLE_COEXIST)
 	default TL_BLE_CTRL_PERIPHERAL if BT_BROADCASTER
 	default TL_BLE_CTRL_CENTRAL if BT_OBSERVER
-	default TL_BLE_CTRL_NONE
+	# Disabled until a drivers-only precompiled library exists and the PM
+	# integration is split for controller-less builds: otherwise a BT-less
+	# build silently switches to a source build whose headers do not match
+	# the precompiled SDK, and the BLE stack is pulled in anyway.
+	# default TL_BLE_CTRL_NONE
 
 	help
 	  Select a Telink BLE Controller variant.
