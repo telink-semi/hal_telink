@@ -238,7 +238,7 @@ int tlx_bt_blc_init(void *prx, void *ptx)
 
 extern void tlx_init_ble_rf_hw(void);
 extern void tlx_init_802154_rf_hw(void);
-extern void tlx_rf_tx_is_sending(void);
+extern void tlx_rf_abort_for_ble(void);
 extern void tlx_rf_isr(const void *parameter);
 extern bool blc_ll_isOnly802p15p4ScanTaskBusy(void);
 
@@ -299,18 +299,9 @@ int32_t tlx_802154_window_time_left_us(void)
 _attribute_ram_code_
 static void tlx_suspend_openthread_threads(void)
 {
-	const struct device *const radio_dev =
-	DEVICE_DT_GET(DT_CHOSEN(zephyr_ieee802154));
-
-	struct tlx_data *tlx = radio_dev->data;
-
-	if(k_sem_count_get(&tlx->ack_wait) == 0) {
-		/* LOG_ERR("ack_wait taking\n"); */
-		/* release ack wait semaphore */
-		k_sem_give(&tlx->ack_wait);
-		/* ack wait failure, disable ack handler */
-		tlx->ack_handler_en = false;
-	}
+	/* The ACK wait of a pending transmission is released by the driver, see
+	 * tlx_rf_abort_for_ble(), which is always called before this function.
+	 */
 
 	k_sched_lock();
 	ot_radio_workq_thread_suspend();
@@ -375,7 +366,7 @@ void tlx_switch_to_ble_mode(void)
 		return;
 	}
 
-	tlx_rf_tx_is_sending();
+	tlx_rf_abort_for_ble();
 	tlx_suspend_openthread_threads();
 	k_sem_reset(&ieee802154_task_ready_sem);
 
@@ -513,7 +504,7 @@ void tlx_bt_802154_dual_mode_resume(void)
 
 	/* 2. Manually park the RF back to BLE (equivalent to switch_to_ble_mode,
 	 *    since there is no BLE scheduler to trigger the switch back after dual_mode_suspend) */
-	tlx_rf_tx_is_sending();
+	tlx_rf_abort_for_ble();
 	tlx_suspend_openthread_threads();
 	k_sem_reset(&ieee802154_task_ready_sem);
 
