@@ -31,7 +31,7 @@ LOG_MODULE_REGISTER(tlx_bt_init, LOG_LEVEL_INF);
 #include "tl_rf_power.h"
 
 #ifdef CONFIG_PM
-#include "ext_driver/ext_pm.h"
+#include "ext_pm.h"
 #endif /* CONFIG_PM */
 
 #if CONFIG_TL_BLE_CTRL_EXT_ADV
@@ -207,8 +207,7 @@ int tlx_bt_blc_init(void *prx, void *ptx)
 	if (check_status != BLE_SUCCESS) {
 		return INIT_FAILED;
 	}
-	/* HCI configuration */
-	blc_register_hci_handler(prx, ptx);
+
 #ifdef CONFIG_PM
 	/* Enable PM for BLE stack */
 	blc_ll_initPowerManagement_module();
