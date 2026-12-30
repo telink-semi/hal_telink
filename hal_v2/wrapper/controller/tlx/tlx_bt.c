@@ -204,7 +204,9 @@ static void tlx_bt_controller_thread()
 	while (tl_bt_state == TL_BT_CONTROLLER_STATE_ACTIVE ||
 		tl_bt_state == TL_BT_CONTROLLER_STATE_STOPPING) {
 		k_sem_take(&controller_sem, K_FOREVER);
+		tlx_bt_hci_rx_handler();
 		blc_sdk_main_loop();
+		tlx_bt_hci_tx_handler();
 	}
 }
 #ifndef TLK_ONLY_BLE_HOST

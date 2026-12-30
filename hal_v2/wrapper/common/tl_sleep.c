@@ -16,7 +16,7 @@
  *
  *****************************************************************************/
 #include <tl_sleep.h>
-#include <ext_driver/ext_pm.h>
+#include <ext_pm.h>
 
 #if (CONFIG_BT_B9X || CONFIG_BT_TLX)
 #include <stack/ble/os_sup/os_sup.h>
