@@ -20,6 +20,10 @@
 
 #include "compiler.h"
 
+#ifdef CONFIG_IEEE802154_TLX_BLE_COEXIST
+#include <zephyr/kernel.h>
+#endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
+
 #define INIT_OK           (0)
 #define INIT_FAILED       (-1)
 
@@ -38,6 +42,34 @@ _attribute_no_inline_ void tlx_bt_802154_dual_mode_start(void);
  * @return      None
  */
 void tlx_bt_802154_dual_mode_disable(void);
+
+#ifdef CONFIG_IEEE802154_TLX_BLE_COEXIST
+
+/**
+ * @brief       Tell whether the BLE link-layer scheduler currently grants the
+ *              RF to the 802.15.4 stack.
+ *
+ * @return      true  - 802.15.4 owns the RF (inside a grant window, or
+ *                      802.15.4 owns it permanently after dual_mode_suspend)
+ *              false - the RF is owned by BLE
+ */
+bool tlx_802154_window_is_open(void);
+
+/**
+ * @brief       Remaining time in the current 802.15.4 grant window.
+ *
+ * @return      Remaining microseconds (>= 0) when the RF is currently granted
+ *              to 802.15.4 in a time-boxed window,
+ *              INT32_MAX when 802.15.4 owns the RF permanently
+ *              (after dual_mode_suspend),
+ *              -1 when the RF is owned by BLE (no window open).
+ *
+ *              Consumers about to start an RF transaction use this to defer
+ *              it to the next window when the current one cannot hold
+ *              CCA + frame + ACK.
+ */
+int32_t tlx_802154_window_time_left_us(void);
+#endif /* CONFIG_IEEE802154_TLX_BLE_COEXIST */
 
 #ifdef CONFIG_PM
 /**

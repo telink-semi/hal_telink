@@ -97,9 +97,7 @@ _attribute_ram_code_ void stimer_irq_handler(const void *param)
 	(void)param;
 
 	DBG_CHN15_HIGH;
-	DBG_OT_BLE_CHN0_HIGH;
 	blc_sdk_irq_handler();
-	DBG_OT_BLE_CHN0_LOW;
 	DBG_CHN15_LOW;
 }
 #if (LL_FEATURE_ENABLE_CHANNEL_SOUNDING)
